@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SevaVaani – Voice-First Government Service Assistant</title>
+<meta name="theme-color" content="#0b2a4a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="welcome">
+  <div class="lg"><svg width="52" height="52" viewBox="0 0 24 24"><path fill="#0b2a4a" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></div>
+  <h1>SevaVaani</h1>
+  <p><b>सेवावाणी · సేవావాణి</b><br>Voice-first AI assistant for MeeSeva / e-Seva services<br>Speak in English · हिन्दी · తెలుగు</p>
+  <div id="wwarn"></div>
+  <button id="start">TOUCH TO START · తాకండి · छुएँ</button>
+  <small>Demo prototype for 3 services: Aadhaar · Ration Card · PAN. Not an official government application.</small>
+</div>
+
+<div id="app">
+  <header>
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#0b2a4a" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></div>
+    <div class="brand"><b>SevaVaani</b><small id="tag">Voice-first government service assistant</small></div>
+    <div class="sp"></div>
+    <button class="hb" id="flowBtn">Flow</button>
+    <button class="hb" id="langBtn">🌐 English</button>
+    <button class="hb" id="fsBtn">⛶</button>
+    <button class="hb" id="restartBtn">↻</button>
+  </header>
+  <div id="stages"></div>
+  <div id="body">
+    <section class="card" id="voice">
+      <div id="orbwrap"><button id="orb" aria-label="microphone"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></button></div>
+      <div id="status">&nbsp;</div>
+      <div id="say"></div>
+      <div id="heard"></div>
+      <div id="banner"></div>
+      <div id="choices"></div>
+      <div id="hints"></div>
+      <form id="typeform" autocomplete="off"><input id="tin" type="text"><button type="submit" id="tsend">Send</button></form>
+    </section>
+    <section class="card" id="panel"></section>
+    <aside class="card" id="trace"><h3>Service flow</h3><ol id="nodes"></ol></aside>
+  </div>
+  <footer id="foot"></footer>
+</div>
+<div id="slip"></div>
+
+<script src="vendor/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
