@@ -133,6 +133,9 @@ const E={
  addr:L('Please give a little more detail in your address.','कृपया पता थोड़ा विस्तार से बताइए।','దయచేసి చిరునామాను కొంచెం వివరంగా చెప్పండి.')
 };
 const pText=(min,msg)=>tx=>{const v=cleanName(tx.text);return v.length>=min?{ok:true,v}:{ok:false,msg}};
+const E2={pin:L('A PIN code has 6 digits. Please say it digit by digit.','पिन कोड 6 अंकों का होता है। कृपया अंक-अंक बोलिए।','పిన్ కోడ్‌లో 6 అంకెలు ఉంటాయి. దయచేసి అంకె అంకె చెప్పండి.'),place:L('Please say that again, a little more clearly.','कृपया इसे थोड़ा साफ़ दोबारा बोलिए।','దయచేసి కొంచెం స్పష్టంగా మళ్లీ చెప్పండి.')};
+const pPin=tx=>{const d=toDigits(tx.text);return /^[1-9]\d{5}$/.test(d)?{ok:true,v:d}:{ok:false,msg:E2.pin}};
+const pPlace=tx=>{const v=String(tx.text||'').trim();return v.length>=2?{ok:true,v:v.replace(/(^|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())}:{ok:false,msg:E2.place}};
 const pAddr=tx=>{const v=String(tx.text||'').trim();return v.length>=6?{ok:true,v}:{ok:false,msg:E.addr}};
 const pDob=tx=>{const d=parseDate(tx.text);return d?{ok:true,v:d.iso}:{ok:false,msg:E.dob}};
 const pMob=tx=>{let d=toDigits(tx.text);if(d.length===12&&d.startsWith('91'))d=d.slice(2);if(d.length===11&&d[0]==='0')d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?{ok:true,v:d}:{ok:false,msg:E.mob}};
@@ -150,6 +153,11 @@ const SL={
  gender:{label:L('Gender','लिंग','లింగం'),q:L('Your gender: male, female or transgender?','आपका लिंग: पुरुष, महिला या ट्रांसजेंडर?','మీ లింగం: పురుషుడు, స్త్రీ లేదా ట్రాన్స్‌జెండర్?'),choices:CH.gender},
  mobile:{label:L('Mobile number','मोबाइल नंबर','మొబైల్ నంబర్'),q:L('Please say your 10-digit mobile number, digit by digit.','कृपया अपना 10 अंकों का मोबाइल नंबर अंक-अंक बोलिए।','దయచేసి మీ 10 అంకెల మొబైల్ నంబర్ అంకె అంకె చెప్పండి.'),parse:pMob,numeric:1,ex:EXN,input:'tel'},
  address:{label:L('Address','पता','చిరునామా'),q:L('Please tell me your address: house number, village or town, and district.','कृपया अपना पता बताइए: मकान नंबर, गाँव या शहर, और ज़िला।','మీ చిరునామా చెప్పండి: ఇంటి నంబర్, గ్రామం లేదా పట్టణం, జిల్లా.'),parse:pAddr},
+ house:{label:L('House / street','मकान / गली','ఇల్లు / వీధి'),q:L('Please say your house number and street name.','कृपया अपना मकान नंबर और गली का नाम बोलिए।','దయచేసి మీ ఇంటి నంబర్ మరియు వీధి పేరు చెప్పండి.'),parse:pPlace},
+ locality:{label:L('Village / town','गाँव / शहर','గ్రామం / పట్టణం'),q:L('Which village or town?','कौन सा गाँव या शहर?','ఏ గ్రామం లేదా పట్టణం?'),parse:pPlace},
+ district:{label:L('District','ज़िला','జిల్లా'),q:L('Which district?','कौन सा ज़िला?','ఏ జిల్లా?'),parse:pPlace},
+ state:{label:L('State','राज्य','రాష్ట్రం'),q:L('Which state?','कौन सा राज्य?','ఏ రాష్ట్రం?'),parse:pPlace},
+ pincode:{label:L('PIN code','पिन कोड','పిన్ కోడ్'),q:L('Please say your 6-digit PIN code, digit by digit.','कृपया अपना 6 अंकों का पिन कोड अंक-अंक बोलिए।','దయచేసి మీ 6 అంకెల పిన్ కోడ్ అంకె అంకె చెప్పండి.'),parse:pPin,numeric:1,ex:L('5 2 2 0 0 1','5 2 2 0 0 1','5 2 2 0 0 1'),input:'tel'},
  aadhaar_no:{label:L('Aadhaar number','आधार नंबर','ఆధార్ నంబర్'),q:L('Please say your 12-digit Aadhaar number, digit by digit.','कृपया अपना 12 अंकों का आधार नंबर अंक-अंक बोलिए।','దయచేసి మీ 12 అంకెల ఆధార్ నంబర్ అంకె అంకె చెప్పండి.'),parse:pAad,numeric:1,ex:EXN,input:'tel'},
  head_aadhaar:{label:L("Head of family's Aadhaar",'मुखिया का आधार नंबर','కుటుంబ పెద్ద ఆధార్'),q:L("Please say the head of the family's 12-digit Aadhaar number.",'कृपया परिवार के मुखिया का 12 अंकों का आधार नंबर बोलिए।','దయచేసి కుటుంబ పెద్ద 12 అంకెల ఆధార్ నంబర్ చెప్పండి.'),parse:pAad,numeric:1,ex:EXN,input:'tel'},
  a_field:{label:L('Detail to update','अपडेट का विवरण','అప్‌డేట్ చేయాల్సిన వివరం'),q:L('What do you want to update: name, address, date of birth, gender, mobile number, or photo and biometrics?','आप क्या अपडेट करना चाहते हैं: नाम, पता, जन्म तिथि, लिंग, मोबाइल नंबर, या फोटो और बायोमेट्रिक?','మీరు ఏమి అప్‌డేట్ చేయాలనుకుంటున్నారు: పేరు, చిరునామా, పుట్టిన తేదీ, లింగం, మొబైల్ నంబర్, లేదా ఫోటో, బయోమెట్రిక్?'),choices:CH.a_field},
@@ -167,9 +175,9 @@ function slotDef(id){ if(id!=='newvalue')return SL[id];
   if(f==='gender')return {...base,choices:CH.gender};
   if(f==='dob')return {...base,parse:pDob,ex:EXD,input:'date'};
   if(f==='mobile')return {...base,parse:pMob,numeric:1,ex:EXN,input:'tel'};
-  if(f==='address')return {...base,parse:pAddr};
+  if(f==='address')return {...base,q:L('Please say the full new address: house number, street, village or town, district, state and PIN code.','कृपया पूरा नया पता बोलिए: मकान नंबर, गली, गाँव या शहर, ज़िला, राज्य और पिन कोड।','దయచేసి పూర్తి కొత్త చిరునామా చెప్పండి: ఇంటి నంబర్, వీధి, గ్రామం లేదా పట్టణం, జిల్లా, రాష్ట్రం మరియు పిన్ కోడ్.'),parse:tx=>{const v=String(tx.text||'').trim();return v.length>=12?{ok:true,v}:{ok:false,msg:E.addr}}};
   return {...base,parse:pText(2,E.name)}; }
-const PLAN={'aadhaar:new':['name','dob','gender','mobile','address'],'aadhaar:correct':['aadhaar_no','name','a_field','newvalue'],
+const PLAN={'aadhaar:new':['name','dob','gender','mobile','house','locality','district','state','pincode'],'aadhaar:correct':['aadhaar_no','name','a_field','newvalue'],
  'pan:new':['name','father','dob','mobile','aadhaar_no'],'pan:correct':['pan_no','name','p_field','newvalue'],
  'ration:new':['head','head_aadhaar','members','mobile','address'],'ration:correct':['rc_no','head','rc_change','rc_detail']};
 const fieldKey=()=>st.data.a_field||st.data.p_field||st.data.rc_change||'';
@@ -375,6 +383,7 @@ function validate(){ const out=[]; const d=st.data;
   out.push({k:filled===need.length?'ok':'warn',m:L(`All ${need.length} mandatory fields are filled`,`सभी ${need.length} ज़रूरी विवरण भरे हैं`,`అన్ని ${need.length} తప్పనిసరి వివరాలు నింపబడ్డాయి`)});
   for(const id of ['aadhaar_no','head_aadhaar']) if(d[id]){ out.push({k:'ok',m:L('Aadhaar number format is valid (12 digits)','आधार नंबर का प्रारूप सही है (12 अंक)','ఆధార్ నంబర్ ఫార్మాట్ సరైనది (12 అంకెలు)')});
     out.push(verhoeff(d[id])?{k:'ok',m:L('Aadhaar checksum verified','आधार चेकसम सत्यापित','ఆధార్ చెక్‌సమ్ ధృవీకరించబడింది')}:{k:'warn',m:L('Aadhaar checksum does not match – please re-check the digits','आधार चेकसम मेल नहीं खाता – कृपया अंक दोबारा जाँचें','ఆధార్ చెక్‌సమ్ సరిపోలలేదు – అంకెలను మళ్లీ సరిచూడండి')}); }
+  if(d.pincode)out.push({k:'ok',m:L('PIN code is valid (6 digits)','पिन कोड सही है (6 अंक)','పిన్ కోడ్ సరైనది (6 అంకెలు)')});
   if(d.mobile)out.push({k:'ok',m:L('Mobile number is valid (10 digits)','मोबाइल नंबर सही है (10 अंक)','మొబైల్ నంబర్ సరైనది (10 అంకెలు)')});
   if(d.pan_no){ out.push({k:'ok',m:L('PAN format is valid (AAAAA9999A)','पैन का प्रारूप सही है (AAAAA9999A)','పాన్ ఫార్మాట్ సరైనది (AAAAA9999A)')});
     if(!'ABCFGHLJPT'.includes(d.pan_no[3]))out.push({k:'warn',m:L('4th letter of PAN is not a valid holder-type code – please re-check','पैन का चौथा अक्षर मान्य धारक-प्रकार कोड नहीं है – कृपया जाँचें','పాన్ 4వ అక్షరం చెల్లుబాటు అయ్యే హోల్డర్ కోడ్ కాదు – సరిచూడండి')}); }
@@ -421,6 +430,8 @@ const P={
  notSure:L('Sorry, I could not tell which service you need. In this demo I can help with Aadhaar, Ration card and PAN card. Which one do you need?','माफ़ कीजिए, मैं समझ नहीं पाया कि आपको कौन सी सेवा चाहिए। इस डेमो में मैं आधार, राशन कार्ड और पैन कार्ड में मदद कर सकता हूँ। आपको कौन सी चाहिए?','క్షమించండి, మీకు ఏ సేవ కావాలో నాకు అర్థం కాలేదు. ఈ డెమోలో ఆధార్, రేషన్ కార్డు, పాన్ కార్డులో సహాయం చేయగలను. మీకు ఏది కావాలి?'),
  askAct:s=>L(`Is this a new ${SVCN[s].en} application, or a correction or update to an existing one?`,`क्या यह नया ${SVCN[s].hi} आवेदन है, या मौजूदा कार्ड में सुधार या अपडेट?`,`ఇది కొత్త ${SVCN[s].te} దరఖాస్తా, లేక ఉన్న కార్డులో సవరణ లేదా అప్‌డేటా?`),
  confirmSvc:(s,a)=>L(`I understood: ${SVCN[s].en}, ${ACTN[a][s].en}. Is that correct?`,`मैंने समझा: ${SVCN[s].hi}, ${ACTN[a][s].hi}। क्या यह सही है?`,`నాకు అర్థమైంది: ${SVCN[s].te}, ${ACTN[a][s].te}. ఇది సరైనదేనా?`),
+ readBack:(l,v)=>L(`${l}: ${v}. Is that correct?`,`${l}: ${v}। क्या यह सही है?`,`${l}: ${v}. ఇది సరైనదేనా?`),
+ reask:L('Okay, let me ask again.','ठीक है, दोबारा पूछता हूँ।','సరే, మళ్లీ అడుగుతాను.'),
  retry:L("Let's try again.","चलिए दोबारा कोशिश करते हैं।","మళ్లీ ప్రయత్నిద్దాం."),
  startAsk:L('Now I will ask a few questions to fill in your application. You can also tap any option or type.','अब मैं आपका आवेदन भरने के लिए कुछ सवाल पूछूँगा। आप विकल्प दबा सकते हैं या टाइप भी कर सकते हैं।','ఇప్పుడు మీ దరఖాస్తును నింపడానికి కొన్ని ప్రశ్నలు అడుగుతాను. మీరు ఎంపికలను నొక్కవచ్చు లేదా టైప్ కూడా చేయవచ్చు.'),
  gotIt:L('Got it.','ठीक है।','సరే.'),
@@ -491,11 +502,23 @@ async function journey(){ const s=++sess; clearTimeout(idleT);
     idleT=setTimeout(()=>{ if(s===sess)resetToWelcome(); },60000);
   }catch(e){ if(!(e instanceof Abort))console.error(e); }
 }
+const XSYN={house:['house','street','door','मकान','घर','गली','ఇల్లు','ఇంటి','వీధి'],locality:['village','town','locality','area','गाँव','शहर','గ్రామం','పట్టణం'],district:['district','जिला','ज़िला','జిల్లా'],state:['state','राज्य','రాష్ట్రం'],pincode:['pin','pincode','postal','पिन','పిన్']};
 function fieldSyn(id){ const x={name:['name','नाम','పేరు'],head:['head','name','मुखिया','नाम','పెద్ద','పేరు'],father:['father','पिता','తండ్రి'],dob:['birth','dob','date','जन्म','పుట్టిన','తేదీ'],gender:['gender','लिंग','లింగం'],mobile:['mobile','phone','मोबाइल','फोन','మొబైల్','ఫోన్'],address:['address','पता','చిరునామా'],aadhaar_no:['aadhaar','aadhar','आधार','ఆధార్'],head_aadhaar:['aadhaar','aadhar','आधार','ఆధార్'],a_field:['update','detail','अपडेट','विवरण','అప్‌డేట్','వివరం'],p_field:['correct','detail','सुधार','विवरण','సవరణ','వివరం'],newvalue:['new','नया','కొత్త'],pan_no:['pan','पैन','పాన్'],members:['members','family','सदस्य','కుటుంబ','సభ్యులు'],rc_no:['ration','card number','राशन','రేషన్'],rc_change:['change','add','remove','बदलाव','సవరణ','మార్పు'],rc_detail:['detail','reason','विवरण','कारण','వివరాలు','కారణం']};
-  return (x[id]||[id]).concat(id==='name'||id==='head'?[]:[]); }
+  return (XSYN[id]||x[id]||[id]).concat(id==='name'||id==='head'?[]:[]); }
+function spokenOf(id,v){ const f=st.data.a_field||st.data.p_field;
+  if(id==='dob'||(id==='newvalue'&&f==='dob')){ try{return new Date(v+'T00:00:00Z').toLocaleDateString(LANGS[lang].sr,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});}catch(e){} }
+  if(['mobile','aadhaar_no','head_aadhaar','pincode','pan_no','rc_no'].includes(id)||(id==='newvalue'&&f==='mobile'))return String(v).split('').join(' ');
+  return fmt(id,v); }
+/* every answer is read back and must be confirmed (yes) before the next question; "no" asks only this field again */
 async function collect(id){ const d=slotDef(id); panelAssist(id);
-  const v=await ask({prompt:d.q,choices:d.choices,parse:d.parse,numeric:d.numeric,ex:d.ex,input:d.choices?false:(d.input||'text')});
-  st.data[id]=v; panelAssist(null); }
+  for(;;){
+    const v=await ask({prompt:d.q,choices:d.choices,parse:d.parse,numeric:d.numeric,ex:d.ex,input:d.choices?false:(d.input||'text')});
+    st.data[id]=v;
+    const yn=await ask({prompt:P.readBack(t(d.label),spokenOf(id,v)),choices:YN,input:false});
+    if(yn==='yes')break;
+    delete st.data[id]; await say(P.reask);
+  }
+  panelAssist(null); }
 function renderNavigate(done){ const c=COUNTER[st.svc];
   panel(`<div id="counterBox"><div class="cnum"><small>${esc(t(U.counter))}</small>${c}</div>
   <div id="qr">${st.qr||''}</div><div><span class="tag">${esc(t(U.token))}: ${esc(st.token)}</span></div>
