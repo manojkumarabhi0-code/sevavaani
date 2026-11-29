@@ -97,7 +97,12 @@ function classify(alts){ const x=norm(alts.join(' | ')); let best=null,bs=0,tie=
   return {svc:tie?null:best,direct:direct&&!tie,act}; }
 function matchChoice(tx,choices){ const x=norm((tx.alts||[tx.text]).join(' | ')); let best=null,bs=0;
   for(const c of choices){ for(const w of c.syn){ if(has(x,norm(w)||w)){ const s=(c.prio||0)*100+w.length; if(s>bs){bs=s;best=c;} } } }
+  if(!best){ const tk=x.split(' ').filter(w=>w.length>=3);          /* speech engines often mishear by one letter (male -> mail) */
+    for(const c of choices){ if(!c.fuzzy)continue; for(const w of c.syn){ if(/^[a-z]{4,}$/.test(w)&&tk.some(k=>/^[a-z]+$/.test(k)&&near(k,w))&&w.length>bs){bs=w.length;best=c;} } } }
   return best?{ok:true,v:best.id}:{ok:false}; }
+function near(a,b){ if(Math.abs(a.length-b.length)>1)return false; let i=0,j=0,d=0;       /* edit distance <= 1 */
+  while(i<a.length&&j<b.length){ if(a[i]===b[j]){i++;j++;continue;} if(++d>1)return false; if(a.length>b.length)i++; else if(a.length<b.length)j++; else{i++;j++;} }
+  return d+(a.length-i)+(b.length-j)<=1; }
 
 /* ============ choices ============ */
 const YN=[{id:'yes',label:L('Yes','हाँ','అవును'),cls:'y',syn:['yes','yeah','yep','correct','right','ok','okay','sure','confirm','proceed','haan','han','हाँ','हां','जी','सही','ठीक','बिल्कुल','అవును','ఔను','సరే','అలాగే','సరైనది','కరెక్ట్']},
@@ -109,11 +114,12 @@ const SVCCH=[{id:'aadhaar',label:SVCN.aadhaar,syn:SK.aadhaar.name},{id:'ration',
 const ACTCH=svc=>[{id:'new',label:L('New application','नया आवेदन','కొత్త దరఖాస్తు'),syn:AK.new.concat(['first'])},{id:'correct',label:L('Correction / update','सुधार / अपडेट','సవరణ / అప్‌డేట్'),syn:AK.correct}];
 const gOpt=(id,en,hi,te,syn)=>({id,label:L(en,hi,te),syn});
 const CH={
- gender:[gOpt('M','Male','पुरुष','పురుషుడు',['male','man','boy','पुरुष','आदमी','మగ','పురుషుడు']),gOpt('F','Female','महिला','స్త్రీ',['female','woman','girl','महिला','स्त्री','औरत','ఆడ','స్త్రీ','మహిళ']),gOpt('T','Transgender','ट्रांसजेंडर','ట్రాన్స్‌జెండర్',['transgender','third gender','ट्रांसजेंडर','किन्नर','ట్రాన్స్‌జెండర్','ట్రాన్స్ జెండర్','హిజ్రా'])],
+ gender:[gOpt('M','Male','पुरुष','పురుషుడు',['male','man','boy','gents','gentleman','mail','mel','males','mayl','meal','मेल','मैल','మేల్','మెయిల్','पुरुष','पुरूष','आदमी','मर्द','लड़का','लडका','पुरुश','మగ','మగవాడు','అబ్బాయి','పురుషుడు','పురుష','పురుషులు']),gOpt('F','Female','महिला','స్త్రీ',['female','woman','girl','lady','ladies','femail','feamle','famale','fe male','fi male','फीमेल','फिमेल','ఫీమేల్','ఫిమేల్','महिला','स्त्री','औरत','लड़की','लडकी','ఆడ','ఆడవారు','అమ్మాయి','స్త్రీ','మహిళ']),gOpt('T','Transgender','ट्रांसजेंडर','ట్రాన్స్‌జెండర్',['transgender','third gender','ट्रांसजेंडर','किन्नर','ట్రాన్స్‌జెండర్','ట్రాన్స్ జెండర్','హిజ్రా'])],
  a_field:[gOpt('name','Name','नाम','పేరు',['name','नाम','పేరు']),gOpt('address','Address','पता','చిరునామా',['address','पता','చిరునామా']),gOpt('dob','Date of birth','जन्म तिथि','పుట్టిన తేదీ',['birth','dob','date','जन्म','పుట్టిన','తేదీ']),gOpt('gender','Gender','लिंग','లింగం',['gender','लिंग','లింగం']),gOpt('mobile','Mobile number','मोबाइल नंबर','మొబైల్ నంబర్',['mobile','phone','number','मोबाइल','फोन','నంబర్','మొబైల్','ఫోన్']),gOpt('bio','Photo / biometrics','फोटो / बायोमेट्रिक','ఫోటో / బయోమెట్రిక్',['photo','biometric','fingerprint','iris','picture','फोटो','बायोमेट्रिक','उंगली','ఫోటో','బయోమెట్రిక్','వేలిముద్ర'])],
  p_field:[gOpt('name','Name','नाम','పేరు',['name','नाम','పేరు']),gOpt('father','Father\'s name','पिता का नाम','తండ్రి పేరు',['father','पिता','తండ్రి']),gOpt('dob','Date of birth','जन्म तिथि','పుట్టిన తేదీ',['birth','dob','date','जन्म','పుట్టిన','తేదీ']),gOpt('address','Address','पता','చిరునామా',['address','पता','చిరునామా']),gOpt('mobile','Mobile number','मोबाइल नंबर','మొబైల్ నంబర్',['mobile','phone','मोबाइल','फोन','మొబైల్','ఫోన్'])],
  rc_change:[gOpt('add','Add a member','सदस्य जोड़ें','సభ్యుడిని చేర్చండి',['add','new member','जोड़','జోడ','చేర్చ']),gOpt('remove','Remove a member','सदस्य हटाएँ','సభ్యుడిని తొలగించండి',['remove','delete','हटा','తొలగ']),gOpt('name','Correct a name','नाम सुधारें','పేరు సవరణ',['name','नाम','పేరు']),gOpt('address','Change address','पता बदलें','చిరునామా మార్పు',['address','पता','చిరునామా'])]
 };
+CH.gender.forEach(c=>c.fuzzy=true);   // gender answers tolerate a one-letter mishearing
 
 /* ============ slots (questions) ============ */
 const E={
