@@ -308,7 +308,7 @@ async function ask(o){ const s=sess;
   queued=null; uiResolve=null;
   if(o.parts){ for(const p of o.parts){ setSay(p.t); await speak(p.t,p.c); if(s!==sess)throw new Abort(); if(queued)break; } }
   else if(o.prompt) await say(o.prompt,o.code);
-  let fails=0,tries=0;
+  let fails=0,tries=0,netFails=0;
   while(true){
     if(s!==sess)throw new Abort();
     let res;
@@ -324,7 +324,9 @@ async function ask(o){ const s=sess;
     if(res.retry){ fails=0; continue; }
     if(res.svcTap){ setChoices(null); setHints(null); return res; }
     if(res.err){
-      if(['not-allowed','service-not-allowed','unsupported','audio-capture','start','language-not-supported','network'].includes(res.err)){ micOK=false; lastErr=res.err; refreshBanner(); continue; }
+      if(['not-allowed','service-not-allowed','audio-capture'].includes(res.err)){ OOS.show('microphone: '+res.err); micOK=false; lastErr=res.err; continue; }   // voice kiosk cannot work: Not in service
+      if(res.err==='network'&&++netFails>=2){ OOS.show('speech service unreachable'); micOK=false; lastErr=res.err; continue; }
+      if(['unsupported','start','language-not-supported','network'].includes(res.err)){ micOK=false; lastErr=res.err; refreshBanner(); continue; }
       if(res.err==='aborted')continue;
       fails++; if(fails<3)await say(REPROMPT,o.code); else {setSay(t(REPROMPT)); setOrb('');} continue; }
     const alts=res.alts||[res.text]; const tx={text:res.text,alts};
@@ -506,3 +508,5 @@ $('#langBtn').onclick=()=>{ const o=['en','hi','te']; lang=o[(o.indexOf(lang)+1)
 if(inFrame&&SR){ const w=$('#wwarn'); w.style.display='block'; w.textContent='This page is inside a preview frame, which blocks the microphone. Open your hosted https link (e.g. Netlify) directly in Chrome.'; }
 if(!SR){ const w=$('#wwarn'); w.style.display='block'; w.textContent='Voice input needs Google Chrome (Android / desktop) or Microsoft Edge. You can still use the buttons and the type box.'; }
 buildNodes(); setStage(1); applyLang();
+/* reached only if every line above ran: hide the not-in-service screen (?oos=1 keeps it for staff tests) */
+if(PARAMS.get('oos')==='1')OOS.show('forced by ?oos=1 (staff test)'); else OOS.hide();
