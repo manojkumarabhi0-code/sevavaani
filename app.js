@@ -509,11 +509,15 @@ function spokenOf(id,v){ const f=st.data.a_field||st.data.p_field;
   if(id==='dob'||(id==='newvalue'&&f==='dob')){ try{return new Date(v+'T00:00:00Z').toLocaleDateString(LANGS[lang].sr,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});}catch(e){} }
   if(['mobile','aadhaar_no','head_aadhaar','pincode','pan_no','rc_no'].includes(id)||(id==='newvalue'&&f==='mobile'))return String(v).split('').join(' ');
   return fmt(id,v); }
+/* high-risk answers (names, date of birth, mobile, PIN, ID numbers) are read back and confirmed; the rest are checked on the review screen */
+const CONFIRM=new Set(['name','head','dob','mobile','pincode','aadhaar_no','head_aadhaar','pan_no','rc_no']);
+const needsConfirm=id=>CONFIRM.has(id)||(id==='newvalue'&&['name','dob','mobile'].includes(st.data.a_field||st.data.p_field));
 /* every answer is read back and must be confirmed (yes) before the next question; "no" asks only this field again */
 async function collect(id){ const d=slotDef(id); panelAssist(id);
   for(;;){
     const v=await ask({prompt:d.q,choices:d.choices,parse:d.parse,numeric:d.numeric,ex:d.ex,input:d.choices?false:(d.input||'text')});
     st.data[id]=v;
+    if(!needsConfirm(id))break;
     const yn=await ask({prompt:P.readBack(t(d.label),spokenOf(id,v)),choices:YN,input:false});
     if(yn==='yes')break;
     delete st.data[id]; await say(P.reask);
