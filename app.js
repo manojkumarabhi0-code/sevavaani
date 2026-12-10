@@ -32,40 +32,17 @@ const U={
  noVoice:L('No voice for this language was found on this device, so I will show text. On Android, install “Speech Services by Google” voice data for this language.','इस भाषा की आवाज़ इस डिवाइस पर नहीं मिली, इसलिए मैं टेक्स्ट दिखाऊँगा। Android पर “Speech Services by Google” में इस भाषा का वॉइस डेटा इंस्टॉल करें।','ఈ భాషకు వాయిస్ ఈ పరికరంలో లేదు, కాబట్టి టెక్స్ట్ చూపిస్తాను. Android లో “Speech Services by Google” లో ఈ భాష వాయిస్ డేటా ఇన్‌స్టాల్ చేయండి.'),
  noMic:L('Voice input is unavailable — please allow microphone access and check the internet, or use the buttons and the type box.','वॉइस इनपुट उपलब्ध नहीं है — कृपया माइक की अनुमति दें और इंटरनेट जाँचें, या बटन और टाइप बॉक्स का उपयोग करें।','వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు — మైక్ అనుమతి ఇవ్వండి, ఇంటర్నెట్ చూడండి, లేదా బటన్లు, టైప్ బాక్స్ ఉపయోగించండి.')
 };
+const REPROMPT2=L('Please speak a little closer to the microphone, or type your answer in the box.','कृपया माइक के थोड़ा पास बोलिए, या बॉक्स में टाइप कीजिए।','దయచేసి మైక్‌కు కొంచెం దగ్గరగా మాట్లాడండి, లేదా బాక్స్‌లో టైప్ చేయండి.');
 const REPROMPT=L("Sorry, I didn't catch that. Please say it again, or tap an option.","माफ़ कीजिए, मैं समझ नहीं पाया। कृपया दोबारा बोलिए या विकल्प दबाइए।","క్షమించండి, నాకు అర్థం కాలేదు. దయచేసి మళ్లీ చెప్పండి లేదా ఎంపికను నొక్కండి.");
 
 /* ============ text normalisation / matching ============ */
-const normDigits=s=>s.replace(/[०-९]/g,c=>c.charCodeAt(0)-0x0966).replace(/[౦-౯]/g,c=>c.charCodeAt(0)-0x0C66);
-const norm=s=>normDigits(String(s||'').normalize('NFC').toLowerCase().replace(/[‘’]/g,"'")).replace(/[^\p{L}\p{M}\p{N}\s']/gu,' ').replace(/\s+/g,' ').trim();
+/* norm, number words, toDigits, parseDate etc. now live in voice-utils.js (loaded first, unit tested) */
 const rxc={};
 function rx(w0){ const w=norm(w0)||w0; if(rxc[w])return rxc[w]; const e=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); let r;
   if(/^[a-z0-9' ]+$/.test(w)) r=new RegExp('(^|[^a-z0-9])'+e+(w.length<=3?"($|[^a-z0-9])":''),'i'); else r=new RegExp(e);
   return rxc[w]=r; }
 const has=(x,w)=>rx(w).test(x);
 const cnt=(x,l)=>l.reduce((n,w)=>n+(has(x,w)?1:0),0);
-const WORDDIG={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,
- 'शून्य':0,'ज़ीरो':0,'जीरो':0,'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'छह':6,'छः':6,'छे':6,'सात':7,'आठ':8,'नौ':9,
- 'సున్నా':0,'ఒకటి':1,'రెండు':2,'మూడు':3,'నాలుగు':4,'ఐదు':5,'ఆరు':6,'ఏడు':7,'ఎనిమిది':8,'తొమ్మిది':9};
-const WORDNUM={...WORDDIG,ten:10,'दस':10,'పది':10};
-function toDigits(text){ return norm(text).split(' ').map(w=>/^\d+$/.test(w)?w:(WORDDIG[w]!==undefined?String(WORDDIG[w]):'')).join(''); }
-function spell(text){ return norm(text).split(' ').map(w=>WORDDIG[w]!==undefined?String(WORDDIG[w]):w).join('').replace(/[^a-z0-9]/g,'').toUpperCase(); }
-function parseCount(text){ const x=norm(text); const m=x.match(/\d+/); if(m)return +m[0]; for(const w of x.split(' ')) if(WORDNUM[w]!==undefined&&WORDNUM[w]>0)return WORDNUM[w]; return null; }
-const MONTHS={jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12,
- 'जनवरी':1,'फरवरी':2,'फ़रवरी':2,'मार्च':3,'अप्रैल':4,'मई':5,'जून':6,'जुलाई':7,'अगस्त':8,'सितंबर':9,'सितम्बर':9,'अक्टूबर':10,'नवंबर':11,'नवम्बर':11,'दिसंबर':12,'दिसम्बर':12,
- 'జనవరి':1,'ఫిబ్రవరి':2,'మార్చి':3,'ఏప్రిల్':4,'మే':5,'జూన్':6,'జులై':7,'జూలై':7,'ఆగస్టు':8,'ఆగష్టు':8,'సెప్టెంబర్':9,'అక్టోబర్':10,'నవంబర్':11,'డిసెంబర్':12};
-const pad=n=>String(n).padStart(2,'0');
-function parseDate(text){ const raw=String(text||''); let d,mo,y;
-  let m=raw.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if(m){y=+m[1];mo=+m[2];d=+m[3];}
-  else{ const s=norm(raw); let mw=null; for(const k of s.split(' ')) if(MONTHS[k]){mw=MONTHS[k];break;}
-    const nums=s.match(/\d+/g)||[];
-    if(mw){ mo=mw; const dd=nums.find(n=>n.length<=2&&+n>=1&&+n<=31); const yy=nums.find(n=>n.length===4); d=dd?+dd:0; y=yy?+yy:0; }
-    else if(nums.length>=3){ d=+nums[0];mo=+nums[1];y=+nums[2]; }
-    else if(nums.length===1&&nums[0].length===8){ d=+nums[0].slice(0,2);mo=+nums[0].slice(2,4);y=+nums[0].slice(4); } }
-  if(!d||!mo||!y||y<1900||mo>12)return null;
-  const dt=new Date(y,mo-1,d); if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
-  if(dt>new Date())return null;
-  return {iso:`${y}-${pad(mo)}-${pad(d)}`,y,mo,d}; }
 const ageOf=iso=>{const [y,m,d]=iso.split('-').map(Number);const n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a;};
 const showDate=iso=>iso.split('-').reverse().join('-');
 /* Verhoeff checksum (used by Aadhaar) */
@@ -316,6 +293,7 @@ $('#orb').onclick=()=>{ if(!micOK&&SR){micOK=true;lastErr='';refreshBanner();} i
 
 async function say(o,code){ const s=sess; const x=t(o); setSay(x); await speak(x,code||LANGS[lang].sr); if(s!==sess)throw new Abort(); }
 
+const GIVEUP={giveUp:true};
 async function ask(o){ const s=sess;
   setChoices(o.choices); setHints(o.hints,o.hintsClick,o.hintTitle); setType(o.input!==undefined?o.input:(o.choices?false:'text')); refreshBanner();
   if(o.ex){ setHints([t(o.ex)],false,U.eg); }
@@ -342,13 +320,13 @@ async function ask(o){ const s=sess;
       if(res.err==='network'&&++netFails>=2){ OOS.show('speech service unreachable'); micOK=false; lastErr=res.err; continue; }
       if(['unsupported','start','language-not-supported','network'].includes(res.err)){ micOK=false; lastErr=res.err; refreshBanner(); continue; }
       if(res.err==='aborted')continue;
-      fails++; if(fails<3)await say(REPROMPT,o.code); else {setSay(t(REPROMPT)); setOrb('');} continue; }
+      fails++; if(o.giveUp&&fails>=o.giveUp)return GIVEUP; if(fails<3)await say(fails===2?REPROMPT2:REPROMPT,o.code); else {setSay(t(REPROMPT2)); setOrb('');} continue; }
     const alts=res.alts||[res.text]; const tx={text:res.text,alts};
     let out;
     if(o.choices){ out=res.id!==undefined?{ok:true,v:res.id}:matchChoice(tx,o.choices); }
     else { out={ok:false}; for(const a of alts){ out=o.parse({text:a,alts}); if(out.ok)break; } }
     if(out.ok){ setChoices(null); setHints(null); return out.v; }
-    fails++; await say(out.msg||REPROMPT,o.code); if(fails>=2)$('#tin').focus(); }
+    fails++; if(o.giveUp&&fails>=o.giveUp)return GIVEUP; await say(out.msg||(fails===2?REPROMPT2:REPROMPT),o.code); if(fails>=2)$('#tin').focus(); }
 }
 
 /* ============ flow tracker / stages / panel ============ */
@@ -440,7 +418,7 @@ const P={
  summary:(s,a,n)=>L(`Here is your application summary for ${SVCN[s].en}, ${ACTN[a][s].en}. Applicant: ${n}. Please check all details on the screen. Do you confirm the application?`,`यह ${SVCN[s].hi}, ${ACTN[a][s].hi} का आपका आवेदन सारांश है। आवेदक: ${n}। कृपया स्क्रीन पर सभी विवरण जाँचिए। क्या आप आवेदन की पुष्टि करते हैं?`,`ఇది ${SVCN[s].te}, ${ACTN[a][s].te} కోసం మీ దరఖాస్తు సారాంశం. దరఖాస్తుదారు: ${n}. దయచేసి స్క్రీన్‌పై అన్ని వివరాలను చూడండి. మీరు దరఖాస్తును నిర్ధారిస్తున్నారా?`),
  whichFix:L('Which detail would you like to correct? Say it, or tap it on the screen.','आप कौन सा विवरण सुधारना चाहते हैं? बोलिए, या स्क्रीन पर दबाइए।','మీరు ఏ వివరాన్ని సవరించాలనుకుంటున్నారు? చెప్పండి, లేదా స్క్రీన్‌పై నొక్కండి.'),
  printing:L('Thank you. I am printing your completed application form.','धन्यवाद। मैं आपका पूरा किया हुआ आवेदन फ़ॉर्म प्रिंट कर रहा हूँ।','ధన్యవాదాలు. మీ పూర్తి చేసిన దరఖాస్తు ఫారాన్ని ప్రింట్ చేస్తున్నాను.'),
- navigate:n=>L(`Please take your documents and proceed to Counter ${n}. Show the QR code on your slip to the officer.`,`कृपया अपने दस्तावेज़ लेकर काउंटर ${n} पर जाइए। अधिकारी को अपनी पर्ची का क्यूआर कोड दिखाइए।`,`దయచేసి మీ పత్రాలతో కౌంటర్ ${n} వద్దకు వెళ్లండి. అధికారికి మీ స్లిప్‌లోని క్యూఆర్ కోడ్ చూపించండి.`),
+ navigate:n=>L(`Please take your documents and proceed to Counter ${n}. Show this pre-filled application to the officer.`,`कृपया अपने दस्तावेज़ लेकर काउंटर ${n} पर जाइए। अधिकारी को यह भरा हुआ आवेदन दिखाइए।`,`దయచేసి మీ పత్రాలతో కౌంటర్ ${n} వద్దకు వెళ్లండి. అధికారికి ఈ ముందుగా నింపిన దరఖాస్తును చూపించండి.`),
  done:L('Service completed. Thank you for using SevaVaani.','सेवा पूर्ण हुई। सेवावाणी का उपयोग करने के लिए धन्यवाद।','సేవ పూర్తయింది. సేవావాణిని ఉపయోగించినందుకు ధన్యవాదాలు.')
 };
 
@@ -507,15 +485,30 @@ function fieldSyn(id){ const x={name:['name','नाम','పేరు'],head:['
   return (XSYN[id]||x[id]||[id]).concat(id==='name'||id==='head'?[]:[]); }
 function spokenOf(id,v){ const f=st.data.a_field||st.data.p_field;
   if(id==='dob'||(id==='newvalue'&&f==='dob')){ try{return new Date(v+'T00:00:00Z').toLocaleDateString(LANGS[lang].sr,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});}catch(e){} }
-  if(['mobile','aadhaar_no','head_aadhaar','pincode','pan_no','rc_no'].includes(id)||(id==='newvalue'&&f==='mobile'))return String(v).split('').join(' ');
+  if(['mobile','aadhaar_no','head_aadhaar','pincode','pan_no','rc_no'].includes(id)||(id==='newvalue'&&f==='mobile'))return speakDigits(v,lang);
   return fmt(id,v); }
 /* high-risk answers (names, date of birth, mobile, PIN, ID numbers) are read back and confirmed; the rest are checked on the review screen */
 const CONFIRM=new Set(['name','head','dob','mobile','pincode','aadhaar_no','head_aadhaar','pan_no','rc_no']);
 const needsConfirm=id=>CONFIRM.has(id)||(id==='newvalue'&&['name','dob','mobile'].includes(st.data.a_field||st.data.p_field));
 /* every answer is read back and must be confirmed (yes) before the next question; "no" asks only this field again */
+const DS={step:L("Let us do it step by step.","चलिए, एक-एक करके पूछते हैं।","సరే, ఒక్కొక్కటిగా అడుగుతాను."),
+ day:L("Which day of the month? For example, say seventeen.","महीने की कौन सी तारीख़? जैसे, सत्रह।","నెలలో ఏ తేదీ? ఉదాహరణకు, పదిహేడు."),
+ month:L("Which month? For example, March. You can also tap it.","कौन सा महीना? जैसे, मार्च। आप दबा भी सकते हैं।","ఏ నెల? ఉదాహరణకు, మార్చి. మీరు నొక్కవచ్చు కూడా."),
+ year:L("Which year? Say it digit by digit, for example two zero zero seven.","कौन सा साल? अंक-अंक बोलिए, जैसे दो शून्य शून्य सात।","ఏ సంవత్సరం? అంకెలను ఒక్కొక్కటిగా చెప్పండి, ఉదాహరణకు రెండు సున్నా సున్నా ఏడు.")};
+/* date fallback: day, then month, then year (easier than one long sentence in a noisy hall) */
+async function dateStepByStep(){ await say(DS.step);
+  const part=(q,fn,o)=>ask({prompt:q,parse:tx=>{const n=fn(tx.text);return n?{ok:true,v:n}:{ok:false,msg:q};},...o});
+  for(;;){
+    const d=await part(DS.day,parseDayOnly,{numeric:1,input:'tel'});
+    const m=await part(DS.month,parseMonthOnly,{srSeq:[LANGS[lang].sr,'en-IN'],hints:MONTHCH[lang],hintsClick:true,input:'text'});
+    const y=await part(DS.year,parseYearOnly,{numeric:1,input:'tel'});
+    const r=buildDate(d,m,y); if(r)return r.iso; await say(E.dob); } }
 async function collect(id){ const d=slotDef(id); panelAssist(id);
   for(;;){
-    const v=await ask({prompt:d.q,choices:d.choices,parse:d.parse,numeric:d.numeric,ex:d.ex,input:d.choices?false:(d.input||'text')});
+    const isDob=id==='dob'||(id==='newvalue'&&(st.data.a_field==='dob'||st.data.p_field==='dob'));
+    let v=await ask({prompt:d.q,choices:d.choices,parse:d.parse,numeric:d.numeric,ex:d.ex,input:d.choices?false:(d.input||'text'),
+      giveUp:isDob?2:0, srSeq:isDob&&lang!=='en'?[LANGS[lang].sr,'en-IN']:undefined});
+    if(v===GIVEUP)v=await dateStepByStep();
     st.data[id]=v;
     if(!needsConfirm(id))break;
     const yn=await ask({prompt:P.readBack(t(d.label),spokenOf(id,v)),choices:YN,input:false});

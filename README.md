@@ -35,6 +35,7 @@ A live flow tracker on screen (the **Flow** button on small screens) shows each 
 |---|---|
 | `index.html` | Page structure, welcome screen, print slip |
 | `styles.css` | Kiosk UI (tablet and phone) |
+| `voice-utils.js` | Number words, dates, digit read-back (pure functions, unit tested: `node tests/voice.test.js`) |
 | `app.js` | Voice engine (speech in and out), language understanding, service knowledge, validation, flow |
 | `vendor/qrcode.js` | Open-source QR generator (`qrcode-generator`, MIT) |
 | `Dockerfile`, `docker-compose.yml` | Serves the app with nginx on port 3000 |
