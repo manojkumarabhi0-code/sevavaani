@@ -16,4 +16,9 @@ ok('month',()=>{ assert.strictEqual(V.parseMonthOnly('March'),3); assert.strictE
 ok('month chips parse',()=>{ for(const l of ['en','hi','te']) V.MONTHCH[l].forEach((m,i)=>assert.strictEqual(V.parseMonthOnly(m),i+1,l+' '+m)); });
 ok('year',()=>{ assert.strictEqual(V.parseYearOnly('2007'),2007); assert.strictEqual(V.parseYearOnly('two zero zero seven'),2007); assert.strictEqual(V.parseYearOnly('రెండు సున్నా సున్నా ఏడు'),2007); assert.strictEqual(V.parseYearOnly('दो शून्य शून्य सात'),2007); assert.strictEqual(V.parseYearOnly('two thousand seven'),2007); assert.strictEqual(V.parseYearOnly('1850'),null); assert.strictEqual(V.parseYearOnly('2999'),null); });
 ok('speak digits',()=>{ assert.strictEqual(V.speakDigits('11','te'),'ఒకటి, ఒకటి'); assert.strictEqual(V.speakDigits('9876','en'),'nine, eight, seven, six'); assert.strictEqual(V.speakDigits('ABCDE1234F','en'),'A, B, C, D, E, one, two, three, four, F'); assert.strictEqual(V.speakDigits('07','hi'),'शून्य, सात'); });
+ok('commands',()=>{ const c=t=>V.detectCommand([t]);
+  assert.strictEqual(c('repeat'),'repeat'); assert.strictEqual(c('please say that again'),'repeat'); assert.strictEqual(c('go back'),'back'); assert.strictEqual(c('start over'),'restart'); assert.strictEqual(c('help'),'help'); assert.strictEqual(c('I do not know'),'help');
+  assert.strictEqual(c('మళ్లీ చెప్పండి'),'repeat'); assert.strictEqual(c('వెనక్కి'),'back'); assert.strictEqual(c('మొదటి నుండి'),'restart'); assert.strictEqual(c('నాకు తెలియదు'),'help');
+  assert.strictEqual(c('दोबारा बोलिए'),'repeat'); assert.strictEqual(c('पीछे जाइए'),'back'); assert.strictEqual(c('शुरू से'),'restart'); assert.strictEqual(c('मदद'),'help');
+  for(const n of ['help me with a PAN card','I want to start a new PAN card','Lakshmi Devi','Back Kumar','my name is Ramesh','నాకు పాన్ కార్డు కావాలి','मुझे राशन कार्ड चाहिए']) assert.strictEqual(c(n),null,n); });
 console.log(n+' tests passed');

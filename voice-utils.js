@@ -114,4 +114,25 @@ const DIGW={en:['zero','one','two','three','four','five','six','seven','eight','
  te:['సున్నా','ఒకటి','రెండు','మూడు','నాలుగు','ఐదు','ఆరు','ఏడు','ఎనిమిది','తొమ్మిది']};
 const speakDigits=(v,lg)=>String(v).split('').map(c=>/\d/.test(c)?(DIGW[lg]||DIGW.en)[+c]:c).join(', ');
 
-if(typeof module!=='undefined')module.exports={norm,toDigits,spell,parseCount,parseDate,parseDayOnly,parseMonthOnly,parseYearOnly,buildDate,speakDigits,MONTHCH,wordsValue};
+/* ---- spoken commands usable at any question: repeat / help / go back / start over (English, Hindi, Telugu) ---- */
+const CMDS=[
+ ['restart',["start over","restart","begin again","from the beginning","शुरू से","फिर से शुरू","दोबारा शुरू","नए सिरे से","మళ్లీ మొదలు","మళ్ళీ మొదలు","మొదటి నుండి","మొదటి నుంచి","రీస్టార్ట్"]],
+ ['back',["go back","previous","undo","back","पीछे जाओ","पीछे जाइए","पिछला","वापस जाओ","पीछे","వెనక్కి వెళ్ళు","వెనక్కి వెళ్లు","వెనక్కి","వెనుకకు","బ్యాక్"]],
+ ['repeat',["repeat","say again","say that again","once more","come again","pardon","दोबारा बोलिए","दोबारा बोलो","फिर से बोलिए","फिर से बोलो","फिर से कहिए","दोहराइए","एक बार फिर","दोबारा","रिपीट","మళ్లీ చెప్పండి","మళ్ళీ చెప్పండి","మళ్లీ చెప్పు","మళ్ళీ చెప్పు","మరోసారి","రిపీట్"]],
+ ['help',["help me","help","what can i say","what do i say","i don't know","i do not know","don't know","not sure","मदद","सहायता","मुझे नहीं पता","पता नहीं","मालूम नहीं","నాకు తెలియదు","తెలియదు","సహాయం","సాయం"]]];
+const FILL=new Set(Object.keys(normKeys({please:1,pls:1,can:1,you:1,could:1,it:1,that:1,this:1,the:1,a:1,me:1,sorry:1,ok:1,okay:1,now:1,sir:1,madam:1,kindly:1,once:1,'कृपया':1,'प्लीज':1,'ज़रा':1,'जरा':1,'जी':1,'దయచేసి':1,'ప్లీజ్':1,'ఒకసారి':1})));
+/* returns 'restart' | 'back' | 'repeat' | 'help' | null. Only when the phrase is (nearly) the whole sentence,
+   so "help me with a PAN card" is NOT a help command. */
+function detectCommand(alts){
+  for(const a of (alts||[])){
+    const s=' '+norm(a)+' '; if(s.trim().length<2)continue;
+    for(const [name,phrases] of CMDS) for(const ph of phrases){
+      const p=norm(ph); const i=s.indexOf(' '+p+' ');
+      const latin=/^[a-z' ]+$/.test(p);
+      const at=latin?i:s.indexOf(p);
+      if(at<0)continue;
+      const rest=(s.slice(0,at)+' '+s.slice(at+p.length+(latin?2:0))).split(' ').filter(w=>w&&!FILL.has(w));
+      if(rest.length<=((name==='help'||name==='back')?0:1))return name; } }
+  return null; }
+
+if(typeof module!=='undefined')module.exports={norm,toDigits,spell,parseCount,parseDate,parseDayOnly,parseMonthOnly,parseYearOnly,buildDate,speakDigits,MONTHCH,wordsValue,detectCommand};

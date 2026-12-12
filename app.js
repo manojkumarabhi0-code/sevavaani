@@ -32,6 +32,9 @@ const U={
  noVoice:L('No voice for this language was found on this device, so I will show text. On Android, install “Speech Services by Google” voice data for this language.','इस भाषा की आवाज़ इस डिवाइस पर नहीं मिली, इसलिए मैं टेक्स्ट दिखाऊँगा। Android पर “Speech Services by Google” में इस भाषा का वॉइस डेटा इंस्टॉल करें।','ఈ భాషకు వాయిస్ ఈ పరికరంలో లేదు, కాబట్టి టెక్స్ట్ చూపిస్తాను. Android లో “Speech Services by Google” లో ఈ భాష వాయిస్ డేటా ఇన్‌స్టాల్ చేయండి.'),
  noMic:L('Voice input is unavailable — please allow microphone access and check the internet, or use the buttons and the type box.','वॉइस इनपुट उपलब्ध नहीं है — कृपया माइक की अनुमति दें और इंटरनेट जाँचें, या बटन और टाइप बॉक्स का उपयोग करें।','వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు — మైక్ అనుమతి ఇవ్వండి, ఇంటర్నెట్ చూడండి, లేదా బటన్లు, టైప్ బాక్స్ ఉపయోగించండి.')
 };
+class Back extends Error{}
+const HELP=L('You can say your answer, type it, or tap an option. You can also say: repeat, go back, or start over.','आप अपना जवाब बोल सकते हैं, टाइप कर सकते हैं, या विकल्प दबा सकते हैं। आप यह भी कह सकते हैं: दोबारा बोलिए, पीछे जाइए, या शुरू से।','మీరు మీ సమాధానం చెప్పవచ్చు, టైప్ చేయవచ్చు, లేదా ఎంపికను నొక్కవచ్చు. మీరు ఇవి కూడా చెప్పవచ్చు: మళ్లీ చెప్పండి, వెనక్కి వెళ్ళండి, లేదా మొదటి నుండి.');
+const EDGE_TIP=L('Tip: for spoken Telugu and Hindi on Windows, open this page in Microsoft Edge.','सुझाव: Windows पर तेलुगु और हिंदी में बोली गई आवाज़ के लिए यह पेज Microsoft Edge में खोलिए।','సూచన: Windows లో తెలుగు, హిందీ మాటల కోసం ఈ పేజీని Microsoft Edge లో తెరవండి.');
 const REPROMPT2=L('Please speak a little closer to the microphone, or type your answer in the box.','कृपया माइक के थोड़ा पास बोलिए, या बॉक्स में टाइप कीजिए।','దయచేసి మైక్‌కు కొంచెం దగ్గరగా మాట్లాడండి, లేదా బాక్స్‌లో టైప్ చేయండి.');
 const REPROMPT=L("Sorry, I didn't catch that. Please say it again, or tap an option.","माफ़ कीजिए, मैं समझ नहीं पाया। कृपया दोबारा बोलिए या विकल्प दबाइए।","క్షమించండి, నాకు అర్థం కాలేదు. దయచేసి మళ్లీ చెప్పండి లేదా ఎంపికను నొక్కండి.");
 
@@ -277,7 +280,7 @@ function setSay(x){ $('#say').textContent=x; $('#heard').innerHTML=''; }
 function showHeard(x,interim){ $('#heard').innerHTML=x?`${esc(t(U.heard))}: <b>${esc(x)}</b>${interim?' …':''}`:''; }
 let voiceMissing=false, lastErr='';
 const inFrame=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();
-function refreshBanner(){ const m=[]; if(!micOK)m.push(t(U.noMic)+(lastErr?' ['+lastErr+']':'')+(inFrame?' — Open the hosted https link in its own Chrome tab: previews block the microphone.':'')); if(voiceMissing)m.push(t(U.noVoice)); banner(m.join(' ')); }
+function refreshBanner(){ const m=[]; if(!micOK)m.push(t(U.noMic)+(lastErr?' ['+lastErr+']':'')+(inFrame?' — Open the hosted https link in its own Chrome tab: previews block the microphone.':'')); if(voiceMissing)m.push(t(U.noVoice)+(/Edg\//.test(navigator.userAgent)||/Android/.test(navigator.userAgent)?'':' '+t(EDGE_TIP))); banner(m.join(' ')); }
 function banner(x){ const b=$('#banner'); b.style.display=x?'block':'none'; b.textContent=x||''; }
 let uiResolve=null, queued=null;
 function pushUI(v){ if(curSpeak)curSpeak(); if(uiResolve){const r=uiResolve;uiResolve=null;r(v);} else queued=v; }
@@ -322,6 +325,12 @@ async function ask(o){ const s=sess;
       if(res.err==='aborted')continue;
       fails++; if(o.giveUp&&fails>=o.giveUp)return GIVEUP; if(fails<3)await say(fails===2?REPROMPT2:REPROMPT,o.code); else {setSay(t(REPROMPT2)); setOrb('');} continue; }
     const alts=res.alts||[res.text]; const tx={text:res.text,alts};
+    if(!o.parts&&res.text!==undefined){ const cmd=detectCommand(alts);   /* works at any question */
+      if(cmd){
+        if(cmd==='restart'){ $('#restartBtn').click(); throw new Abort(); }
+        if(cmd==='back'&&o.canBack)throw new Back();
+        if(cmd==='help'){ await say(HELP,o.code); if(o.ex)await say(L('For example: '+t(o.ex),'उदाहरण: '+t(o.ex),'ఉదాహరణ: '+t(o.ex)),o.code); }
+        if(o.prompt)await say(o.prompt,o.code); fails=0; continue; } }
     let out;
     if(o.choices){ out=res.id!==undefined?{ok:true,v:res.id}:matchChoice(tx,o.choices); }
     else { out={ok:false}; for(const a of alts){ out=o.parse({text:a,alts}); if(out.ok)break; } }
@@ -453,8 +462,9 @@ async function journey(){ const s=++sess; clearTimeout(idleT);
     setStage(3); mark('guide'); panelGuide(); await say(GUIDE[svc+':'+act].say);
     /* ASSIST */
     mark('assist'); await say(P.startAsk);
-    for(const id of st.plan){ if(id==='newvalue'&&st.data.a_field==='bio'){st.data.newvalue=null;continue;}
-      await collect(id); }
+    for(let i=0;i<st.plan.length;i++){ const id=st.plan[i];
+      if(id==='newvalue'&&st.data.a_field==='bio'){st.data.newvalue=null;continue;}
+      try{ await collect(id,i>0); }catch(e){ if(e instanceof Back){ i=Math.max(-1,i-2); continue; } throw e; } }
     /* VALIDATE + 04 CONFIRMATION */
     while(true){
       setStage(3); mark('validate'); const res=validate(); panelValidate(res); const w=res.filter(r=>r.k==='warn').length;
@@ -503,15 +513,15 @@ async function dateStepByStep(){ await say(DS.step);
     const m=await part(DS.month,parseMonthOnly,{srSeq:[LANGS[lang].sr,'en-IN'],hints:MONTHCH[lang],hintsClick:true,input:'text'});
     const y=await part(DS.year,parseYearOnly,{numeric:1,input:'tel'});
     const r=buildDate(d,m,y); if(r)return r.iso; await say(E.dob); } }
-async function collect(id){ const d=slotDef(id); panelAssist(id);
+async function collect(id,canBack){ const d=slotDef(id); panelAssist(id);
   for(;;){
     const isDob=id==='dob'||(id==='newvalue'&&(st.data.a_field==='dob'||st.data.p_field==='dob'));
     let v=await ask({prompt:d.q,choices:d.choices,parse:d.parse,numeric:d.numeric,ex:d.ex,input:d.choices?false:(d.input||'text'),
-      giveUp:isDob?2:0, srSeq:isDob&&lang!=='en'?[LANGS[lang].sr,'en-IN']:undefined});
+      canBack, giveUp:isDob?2:0, srSeq:isDob&&lang!=='en'?[LANGS[lang].sr,'en-IN']:undefined});
     if(v===GIVEUP)v=await dateStepByStep();
     st.data[id]=v;
     if(!needsConfirm(id))break;
-    const yn=await ask({prompt:P.readBack(t(d.label),spokenOf(id,v)),choices:YN,input:false});
+    const yn=await ask({prompt:P.readBack(t(d.label),spokenOf(id,v)),choices:YN,input:false,canBack});
     if(yn==='yes')break;
     delete st.data[id]; await say(P.reask);
   }
