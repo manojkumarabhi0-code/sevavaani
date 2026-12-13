@@ -124,6 +124,7 @@ const pPan=tx=>{const s=spell(tx.text);return /^[A-Z]{5}\d{4}[A-Z]$/.test(s)?{ok
 const pCard=tx=>{const s=spell(tx.text);return s.length>=6&&s.length<=20?{ok:true,v:s}:{ok:false,msg:E.rc}};
 const pCnt=tx=>{const n=parseCount(tx.text);return n>=1&&n<=25?{ok:true,v:n}:{ok:false,msg:E.cnt}};
 const EXD=L('15 August 1990','15 अगस्त 1990','15 ఆగస్టు 1990');
+const EXA=L('2 3 4 5 6 7 8 9 0 1 2 3','2 3 4 5 6 7 8 9 0 1 2 3','2 3 4 5 6 7 8 9 0 1 2 3');
 const EXN=L('9 8 7 6 5 4 3 2 1 0','9 8 7 6 5 4 3 2 1 0','9 8 7 6 5 4 3 2 1 0');
 const SL={
  name:{label:L('Full name','पूरा नाम','పూర్తి పేరు'),q:L('Please tell me your full name, as written on your documents.','कृपया अपना पूरा नाम बताइए, जैसा आपके दस्तावेज़ों में लिखा है।','దయచేసి మీ పూర్తి పేరు చెప్పండి, పత్రాలలో ఉన్నట్లుగా.'),parse:pText(2,E.name)},
@@ -138,8 +139,8 @@ const SL={
  district:{label:L('District','ज़िला','జిల్లా'),q:L('Which district?','कौन सा ज़िला?','ఏ జిల్లా?'),parse:pPlace},
  state:{label:L('State','राज्य','రాష్ట్రం'),q:L('Which state?','कौन सा राज्य?','ఏ రాష్ట్రం?'),parse:pPlace},
  pincode:{label:L('PIN code','पिन कोड','పిన్ కోడ్'),q:L('Please say your 6-digit PIN code, digit by digit.','कृपया अपना 6 अंकों का पिन कोड अंक-अंक बोलिए।','దయచేసి మీ 6 అంకెల పిన్ కోడ్ అంకె అంకె చెప్పండి.'),parse:pPin,numeric:1,ex:L('5 2 2 0 0 1','5 2 2 0 0 1','5 2 2 0 0 1'),input:'tel'},
- aadhaar_no:{label:L('Aadhaar number','आधार नंबर','ఆధార్ నంబర్'),q:L('Please say your 12-digit Aadhaar number, digit by digit.','कृपया अपना 12 अंकों का आधार नंबर अंक-अंक बोलिए।','దయచేసి మీ 12 అంకెల ఆధార్ నంబర్ అంకె అంకె చెప్పండి.'),parse:pAad,numeric:1,ex:EXN,input:'tel'},
- head_aadhaar:{label:L("Head of family's Aadhaar",'मुखिया का आधार नंबर','కుటుంబ పెద్ద ఆధార్'),q:L("Please say the head of the family's 12-digit Aadhaar number.",'कृपया परिवार के मुखिया का 12 अंकों का आधार नंबर बोलिए।','దయచేసి కుటుంబ పెద్ద 12 అంకెల ఆధార్ నంబర్ చెప్పండి.'),parse:pAad,numeric:1,ex:EXN,input:'tel'},
+ aadhaar_no:{label:L('Aadhaar number','आधार नंबर','ఆధార్ నంబర్'),q:L('Please say your 12-digit Aadhaar number, digit by digit.','कृपया अपना 12 अंकों का आधार नंबर अंक-अंक बोलिए।','దయచేసి మీ 12 అంకెల ఆధార్ నంబర్ అంకె అంకె చెప్పండి.'),parse:pAad,numeric:1,ex:EXA,input:'tel'},
+ head_aadhaar:{label:L("Head of family's Aadhaar",'मुखिया का आधार नंबर','కుటుంబ పెద్ద ఆధార్'),q:L("Please say the head of the family's 12-digit Aadhaar number.",'कृपया परिवार के मुखिया का 12 अंकों का आधार नंबर बोलिए।','దయచేసి కుటుంబ పెద్ద 12 అంకెల ఆధార్ నంబర్ చెప్పండి.'),parse:pAad,numeric:1,ex:EXA,input:'tel'},
  a_field:{label:L('Detail to update','अपडेट का विवरण','అప్‌డేట్ చేయాల్సిన వివరం'),q:L('What do you want to update: name, address, date of birth, gender, mobile number, or photo and biometrics?','आप क्या अपडेट करना चाहते हैं: नाम, पता, जन्म तिथि, लिंग, मोबाइल नंबर, या फोटो और बायोमेट्रिक?','మీరు ఏమి అప్‌డేట్ చేయాలనుకుంటున్నారు: పేరు, చిరునామా, పుట్టిన తేదీ, లింగం, మొబైల్ నంబర్, లేదా ఫోటో, బయోమెట్రిక్?'),choices:CH.a_field},
  p_field:{label:L('Detail to correct','सुधार का विवरण','సవరించాల్సిన వివరం'),q:L("What do you want to correct: name, father's name, date of birth, address, or mobile number?",'आप क्या सुधारना चाहते हैं: नाम, पिता का नाम, जन्म तिथि, पता, या मोबाइल नंबर?','మీరు ఏమి సవరించాలనుకుంటున్నారు: పేరు, తండ్రి పేరు, పుట్టిన తేదీ, చిరునామా, లేదా మొబైల్ నంబర్?'),choices:CH.p_field},
  newvalue:{label:L('New value','नया विवरण','కొత్త వివరం'),dyn:true},
