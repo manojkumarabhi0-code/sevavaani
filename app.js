@@ -243,15 +243,19 @@ let curSpeak=null;
 function speak(text,code){ return new Promise(res=>{
   if(!synth||PARAMS.get('mute')==='1'){setTimeout(res,Math.min(1500,text.length*12));return;}
   try{synth.cancel();}catch(e){}
+  if(!voices.length)loadV();
   const parts=text.match(/[^.!?।]+[.!?।]?/g)||[text]; const chunks=[]; let cur='';
-  for(const s of parts){ if((cur+s).length>170&&cur){chunks.push(cur);cur=s;}else cur+=s; } if(cur.trim())chunks.push(cur);
+  for(const s of parts){ const lim=chunks.length?170:90; if((cur+s).length>lim&&cur){chunks.push(cur);cur=s;}else cur+=s; } if(cur.trim())chunks.push(cur);
   let i=0,done=false,timer; const v=pickVoice(code);
   const finish=()=>{ if(done)return; done=true; clearTimeout(timer); curSpeak=null; setOrb(''); res(); };
   curSpeak=()=>{ done=true; clearTimeout(timer); try{synth.cancel();}catch(e){} curSpeak=null; setOrb(''); res(); };
   const next=()=>{ if(done)return; if(i>=chunks.length)return finish();
-    const txt=chunks[i++].trim(); const u=new SpeechSynthesisUtterance(txt); u.lang=code; if(v)u.voice=v; u.rate=0.95;
-    u.onend=next; u.onerror=next; clearTimeout(timer); timer=setTimeout(next,txt.length*120+4000);
-    try{synth.speak(u);}catch(e){next();} };
+    const txt=chunks[i++].trim(); let tried=0;
+    const go=()=>{ const u=new SpeechSynthesisUtterance(txt); u.lang=code; if(v)u.voice=v; u.rate=0.95;
+      u.onend=next; u.onerror=e=>{ if(done)return; if(tried++<1&&e&&e.error&&!/cancel|interrupt/.test(e.error)){ setTimeout(go,300); } else next(); };
+      clearTimeout(timer); timer=setTimeout(next,txt.length*120+4000);
+      try{synth.speak(u);}catch(e){next();} };
+    go(); };
   setOrb('speaking'); next(); }); }
 
 /* ============ speech: recognition ============ */
@@ -312,11 +316,15 @@ async function ask(o){ const s=sess;
     /* the citizen already knows their language: listen from the start, stop the greeting as soon as it is understood */
     let stopParts=false; const uiP=new Promise(r=>{uiResolve=r;});
     const spk=(async()=>{ for(const p of o.parts){ if(stopParts)break; setSay(p.t); await speak(p.t,p.c); if(s!==sess)throw new Abort(); if(queued)break; } return 'spoken'; })();
-    const vp=listenOnce('en-IN',20000).then(r=>{ if(r&&r.text!==undefined){ const m=matchChoice({text:r.text,alts:r.alts},o.choices); if(m.ok)return {heard:r}; } return new Promise(()=>{}); });
-    const first=await Promise.race([spk,uiP.then(r=>({ui:r})),vp]);
-    uiResolve=null; stopListen();
+    const t0=Date.now(), WIN=15000; let over=false; const seq=o.srSeq||['en-IN'];
+    const win=(async()=>{ let k=0; while(!over&&Date.now()-t0<WIN){ const r=await listenOnce(seq[k++%seq.length],Math.max(2500,Math.min(5000,WIN-(Date.now()-t0))));
+        if(over||s!==sess)return null; if(r&&r.text!==undefined){ const m=matchChoice({text:r.text,alts:r.alts},o.choices); if(m.ok)return {heard:r}; } if(r&&r.err&&/not-allowed|service-not|audio-capture|unsupported|network/.test(r.err))return null; } return null; })();
+    spk.catch(()=>{});
+    const first=await Promise.race([win.then(h=>h||{none:true}),uiP.then(r=>({ui:r}))]);
+    over=true; uiResolve=null; stopListen();
     if(first&&first.heard){ stopParts=true; if(curSpeak)curSpeak(); queued=first.heard; }
     else if(first&&first.ui){ stopParts=true; if(curSpeak)curSpeak(); queued=first.ui; }
+    else { await spk; await chime(); }
   }
   else if(o.parts){ for(const p of o.parts){ setSay(p.t); await speak(p.t,p.c); if(s!==sess)throw new Abort(); if(queued)break; } }
   else if(o.prompt) await say(o.prompt,o.code);
