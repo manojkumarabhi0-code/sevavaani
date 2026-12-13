@@ -63,13 +63,13 @@ const ACTN={new:{aadhaar:L('new Aadhaar enrolment','नया आधार न�
  correct:{aadhaar:L('correction / update','सुधार / अपडेट','సవరణ / అప్‌డేట్'),ration:L('correction / change of details','सुधार / विवरण में बदलाव','సవరణ / వివరాల మార్పు'),pan:L('correction / update','सुधार / अपडेट','సవరణ / అప్‌డేట్')}};
 const SK={
  aadhaar:{name:['aadhaar','aadhar','adhar','adhaar','aadhar','uidai','आधार','ఆధార్','ఆధార'],
-  prob:['fingerprint','biometric','iris','identity card','identity proof','id proof','photo id','unique id','unique identification','enrolment','enrollment','baal','बायोमेट्रिक','उंगली','अंगूठा','पहचान','బయోమెట్రిక్','వేలిముద్ర','గుర్తింపు','ఐరిస్']},
+  prob:['fingerprint','biometric','iris','identity card','identity proof','id proof','photo id','unique id','unique identification','enrolment','enrollment','baal','anguthha','ungli','pehchaan','pehchan','bayometrik','बायोमेट्रिक','उंगली','अंगूठा','पहचान','బయోమెట్రిక్','వేలిముద్ర','గుర్తింపు','ఐరిస్']},
  ration:{name:['ration','राशन','రేషన్','food security card'],
-  prob:['food grain','foodgrain','grains','rice','wheat','subsidy','subsidised','subsidized','fair price','pds','white card','pink card','bpl','family card','food security','अनाज','चावल','गेहूं','खाद्य','सस्ता','परिवार कार्ड','బియ్యం','ఆహార భద్రత','సబ్సిడీ','ఆహార','తెల్ల కార్డు']},
+  prob:['raashan','rashan','anaaj','anaj','chawal','gehu','biyyam','biyyamu','food grain','foodgrain','grains','rice','wheat','subsidy','subsidised','subsidized','fair price','pds','white card','pink card','bpl','family card','food security','अनाज','चावल','गेहूं','खाद्य','सस्ता','परिवार कार्ड','బియ్యం','ఆహార భద్రత','సబ్సిడీ','ఆహార','తెల్ల కార్డు']},
  pan:{name:['pan','pan card','पैन','పాన్','permanent account'],
-  prob:['income tax','tax','taxes','itr','tax return','tds','demat','mutual fund','आयकर','इनकम टैक्स','टैक्स','ఆదాయపు పన్ను','ఇన్కమ్ ట్యాక్స్','ట్యాక్స్','పన్ను']}};
-const AK={correct:['correct','correction','update','updating','change','changes','mistake','wrong','error','edit','modify','rectify','fix','add member','add my','add a member','remove','delete','link','सुधार','बदल','गलत','अपडेट','जोड़','हटा','संशोधन','సవరణ','మార్పు','మార్చ','తప్పు','అప్డేట్','అప్‌డేట్','జోడ','తొలగ','దిద్ద'],
- new:['new','apply','application','fresh','first time',"don't have","dont have",'do not have','have no','need','needs','want','wants','need a','want a','get a','make a','नया','नई','नयी','चाहिए','चाहता','चाहती','आवेदन','बनवाना','बनाना','కొత్త','దరఖాస్తు','కావాలి','చేయించ']};
+  prob:['aaykar','income tax','tax','taxes','itr','tax return','tds','demat','mutual fund','आयकर','इनकम टैक्स','टैक्स','ఆదాయపు పన్ను','ఇన్కమ్ ట్యాక్స్','ట్యాక్స్','పన్ను']}};
+const AK={correct:['galat','galti','sudhar','sudhaar','badalna','badlao','badal','tappu','thappu','marchali','marchandi','savarana','correct','correction','update','updating','change','changes','mistake','wrong','error','edit','modify','rectify','fix','add member','add my','add a member','remove','delete','link','सुधार','बदल','गलत','अपडेट','जोड़','हटा','संशोधन','సవరణ','మార్పు','మార్చ','తప్పు','అప్డేట్','అప్‌డేట్','జోడ','తొలగ','దిద్ద'],
+ new:['naya','nayi','naye','nayaa','chahiye','chahie','chahiye','banwana','banvana','banana','kavali','kaavali','kavalani','kotha','kothha','kotta','cheyali','cheyinchali','new','apply','application','fresh','first time',"don't have","dont have",'do not have','have no','need','needs','want','wants','need a','want a','get a','make a','नया','नई','नयी','चाहिए','चाहता','चाहती','आवेदन','बनवाना','बनाना','కొత్త','దరఖాస్తు','కావాలి','చేయించ']};
 function classify(alts){ const x=norm(alts.join(' | ')); let best=null,bs=0,tie=false,direct=false;
   for(const k in SK){ const nh=cnt(x,SK[k].name), ph=cnt(x,SK[k].prob); const sc=nh*3+ph;
     if(sc>bs){bs=sc;best=k;tie=false;direct=nh>0;} else if(sc===bs&&sc>0){tie=true;} }
@@ -85,8 +85,8 @@ function near(a,b){ if(Math.abs(a.length-b.length)>1)return false; let i=0,j=0,d
   return d+(a.length-i)+(b.length-j)<=1; }
 
 /* ============ choices ============ */
-const YN=[{id:'yes',label:L('Yes','हाँ','అవును'),cls:'y',syn:['yes','yeah','yep','correct','right','ok','okay','sure','confirm','proceed','haan','han','हाँ','हां','जी','सही','ठीक','बिल्कुल','అవును','ఔను','సరే','అలాగే','సరైనది','కరెక్ట్']},
- {id:'no',label:L('No','नहीं','కాదు'),cls:'n',prio:1,syn:['no','nope','not','wrong','incorrect','change','nahi','nahin','नहीं','नही','गलत','बदल','కాదు','లేదు','వద్దు','తప్పు','మార్చ']}];
+const YN=[{id:'yes',label:L('Yes','हाँ','అవును'),cls:'y',syn:['yes','yeah','yep','correct','right','ok','okay','sure','confirm','proceed','haan','han','haa','avunu','avnu','sare','sari','అవును','हाँ','हां','जी','सही','ठीक','बिल्कुल','అవును','ఔను','సరే','అలాగే','సరైనది','కరెక్ట్']},
+ {id:'no',label:L('No','नहीं','కాదు'),cls:'n',prio:1,syn:['no','nope','not','wrong','incorrect','change','nahi','nahin','kaadu','kadu','ledu','vaddu','నహీ','नहीं','नही','गलत','बदल','కాదు','లేదు','వద్దు','తప్పు','మార్చ']}];
 const LANGCH=[{id:'en',label:L('English','English','English'),syn:['english','इंग्लिश','अंग्रेज़ी','अंग्रेजी','ఇంగ్లీష్','ఇంగ్లీషు','inglish']},
  {id:'hi',label:L('हिन्दी','हिन्दी','हिन्दी'),syn:['hindi','हिंदी','हिन्दी','హిందీ','hindhi']},
  {id:'te',label:L('తెలుగు','తెలుగు','తెలుగు'),syn:['telugu','telagu','తెలుగు','तेलुगु','तेलुगू']}];
@@ -301,7 +301,17 @@ async function ask(o){ const s=sess;
   setChoices(o.choices); setHints(o.hints,o.hintsClick,o.hintTitle); setType(o.input!==undefined?o.input:(o.choices?false:'text')); refreshBanner();
   if(o.ex){ setHints([t(o.ex)],false,U.eg); }
   queued=null; uiResolve=null;
-  if(o.parts){ for(const p of o.parts){ setSay(p.t); await speak(p.t,p.c); if(s!==sess)throw new Abort(); if(queued)break; } }
+  if(o.parts&&o.earlyListen&&micOK){
+    /* the citizen already knows their language: listen from the start, stop the greeting as soon as it is understood */
+    let stopParts=false; const uiP=new Promise(r=>{uiResolve=r;});
+    const spk=(async()=>{ for(const p of o.parts){ if(stopParts)break; setSay(p.t); await speak(p.t,p.c); if(s!==sess)throw new Abort(); if(queued)break; } return 'spoken'; })();
+    const vp=listenOnce('en-IN',20000).then(r=>{ if(r&&r.text!==undefined){ const m=matchChoice({text:r.text,alts:r.alts},o.choices); if(m.ok)return {heard:r}; } return new Promise(()=>{}); });
+    const first=await Promise.race([spk,uiP.then(r=>({ui:r})),vp]);
+    uiResolve=null; stopListen();
+    if(first&&first.heard){ stopParts=true; if(curSpeak)curSpeak(); queued=first.heard; }
+    else if(first&&first.ui){ stopParts=true; if(curSpeak)curSpeak(); queued=first.ui; }
+  }
+  else if(o.parts){ for(const p of o.parts){ setSay(p.t); await speak(p.t,p.c); if(s!==sess)throw new Abort(); if(queued)break; } }
   else if(o.prompt) await say(o.prompt,o.code);
   let fails=0,tries=0,netFails=0;
   while(true){
@@ -408,7 +418,7 @@ function doPrint(){ if(PARAMS.get('print')==='0')return; try{window.print();}cat
 
 /* ============ phrases ============ */
 const P={
- greet:[{t:'Welcome to MeeSeva. I am SevaVaani, your voice assistant. Please say your language: English, Hindi or Telugu.',c:'en-IN'},{t:'कृपया अपनी भाषा बताइए: अंग्रेज़ी, हिंदी या तेलुगु।',c:'hi-IN'},{t:'దయచేసి మీ భాష చెప్పండి: ఇంగ్లీష్, హిందీ లేదా తెలుగు.',c:'te-IN'}],
+ greet:[{t:'Welcome to MeeSeva. I am SevaVaani. Please say your language.',c:'en-IN'},{t:'कृपया अपनी भाषा बोलिए।',c:'hi-IN'},{t:'దయచేసి మీ భాష చెప్పండి.',c:'te-IN'}],
  understand:L('Tell me what you need today. You can say the service name, or simply describe your problem in your own words.','आज आपको क्या चाहिए, बताइए। आप सेवा का नाम बोल सकते हैं, या अपनी समस्या अपने शब्दों में बता सकते हैं।','ఈ రోజు మీకు ఏమి కావాలో చెప్పండి. సేవ పేరు చెప్పవచ్చు, లేదా మీ సమస్యను మీ మాటల్లో చెప్పండి.'),
  hints:{en:['I want a new PAN card','My name is wrong on my Aadhaar card','My family needs a ration card','I want to file income tax but I have no tax number'],
   hi:['मुझे नया पैन कार्ड चाहिए','मेरे आधार कार्ड में नाम गलत है','मेरे परिवार को राशन कार्ड चाहिए','मुझे इनकम टैक्स भरना है पर मेरे पास कोई नंबर नहीं है'],
@@ -433,12 +443,15 @@ const P={
 
 /* ============ the journey (follows the flow chart) ============ */
 let st=null, idleT=null;
+LANGCH.find(c=>c.id==='en').syn.push('angrezi','angrezee','ingleesh','inglis');
+LANGCH.find(c=>c.id==='hi').syn.push('hindi mein','hindi me','hindee','hindhi');
+LANGCH.find(c=>c.id==='te').syn.push('telgu','telegu','tellugu','telugulo','telugu lo','తెలుగులో','तेलुगु','तेलुगू');
 async function journey(){ const s=++sess; clearTimeout(idleT);
   st={svc:null,act:null,data:{},plan:[]}; lang='en'; voiceMissing=false; applyLang(); buildNodes(); setChoices(null); setHints(null); setType(false); banner(''); $('#slip').innerHTML='';
   try{
     /* 01 ENTRY */
     setStage(1); mark('entry'); panelUnderstand(); mark('lang');
-    lang=await ask({parts:P.greet,choices:LANGCH,srSeq:['en-IN','hi-IN','te-IN']}); applyLang();
+    lang=await ask({parts:P.greet,choices:LANGCH,earlyListen:true,srSeq:['en-IN','hi-IN','te-IN']}); applyLang();
     voiceMissing=!!(synth&&voices.length&&!pickVoice(LANGS[lang].sr)); refreshBanner();
     /* understand + identify */
     let svc=null,act=null,branch='yes';

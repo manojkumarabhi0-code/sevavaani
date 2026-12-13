@@ -21,4 +21,5 @@ ok('commands',()=>{ const c=t=>V.detectCommand([t]);
   assert.strictEqual(c('మళ్లీ చెప్పండి'),'repeat'); assert.strictEqual(c('వెనక్కి'),'back'); assert.strictEqual(c('మొదటి నుండి'),'restart'); assert.strictEqual(c('నాకు తెలియదు'),'help');
   assert.strictEqual(c('दोबारा बोलिए'),'repeat'); assert.strictEqual(c('पीछे जाइए'),'back'); assert.strictEqual(c('शुरू से'),'restart'); assert.strictEqual(c('मदद'),'help');
   for(const n of ['help me with a PAN card','I want to start a new PAN card','Lakshmi Devi','Back Kumar','my name is Ramesh','నాకు పాన్ కార్డు కావాలి','मुझे राशन कार्ड चाहिए']) assert.strictEqual(c(n),null,n); });
+ok('roman digits',()=>{ assert.strictEqual(V.toDigits('ek do teen char'),'1234'); assert.strictEqual(V.toDigits('okati rendu moodu'),'123'); assert.strictEqual(V.toDigits('dabal saat aath'),'778'); assert.strictEqual(V.toDigits('okati okati'),'11'); });
 console.log(n+' tests passed');

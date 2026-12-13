@@ -17,11 +17,13 @@ Object.assign(WORDDIG0,{
 const WORDDIG=normKeys(WORDDIG0);
 const WORDNUM={...WORDDIG,ten:10,'दस':10,'పది':10};
 /* "double seven" = 77, "triple nine" = 999 */
-const MULTW=normKeys({double:2,'डबल':2,'డబుల్':2,triple:3,'ट्रिपल':3,'ట్రిపుల్':3});
+const MULTW=normKeys({double:2,dabal:2,'डबल':2,'డబుల్':2,triple:3,tripal:3,'ट्रिपल':3,'ట్రిపుల్':3});
+/* Hindi / Telugu digits written in English letters (what an English recogniser returns for "ek do teen", "okati rendu") */
+const ROMDIG=normKeys({shunya:0,sunna:0,ek:1,okati:1,okkati:1,do:2,rendu:2,teen:3,tin:3,moodu:3,mudu:3,char:4,chaar:4,naalugu:4,nalugu:4,paanch:5,panch:5,aidu:5,chhe:6,chhah:6,che:6,aaru:6,aru:6,saat:7,sat:7,edu:7,yedu:7,aath:8,ath:8,enimidi:8,nau:9,tommidi:9});
 function toDigits(text){ let rep=1, out='';
   for(const w of norm(text).split(' ')){
     if(MULTW[w]){rep=MULTW[w];continue;}
-    let d=/^\d+$/.test(w)?w:(WORDDIG[w]!==undefined?String(WORDDIG[w]):'');
+    let d=/^\d+$/.test(w)?w:(WORDDIG[w]!==undefined?String(WORDDIG[w]):(ROMDIG[w]!==undefined?String(ROMDIG[w]):''));
     if(d&&rep>1&&d.length===1)d=d.repeat(rep); rep=1; out+=d; }
   return out; }
 function spell(text){ return norm(text).split(' ').map(w=>WORDDIG[w]!==undefined?String(WORDDIG[w]):w).join('').replace(/[^a-z0-9]/g,'').toUpperCase(); }
