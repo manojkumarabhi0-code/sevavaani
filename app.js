@@ -191,12 +191,12 @@ const GUIDE={
  next:L('Keep the acknowledgement slip with the Update Request Number (URN) and track it on uidai.gov.in.','अपडेट रिक्वेस्ट नंबर (URN) वाली पावती पर्ची संभालकर रखें और uidai.gov.in पर स्थिति देखें।','అప్‌డేట్ రిక్వెస్ట్ నంబర్ (URN) ఉన్న రసీదు స్లిప్ భద్రపరచండి, uidai.gov.inలో స్థితి చూడండి.'),
  srcs:['uidai.gov.in']},
 'pan:new':{
- say:L('For a new PAN, you apply on Form 93, which replaced Form 49A. You must give your Aadhaar number, and your name must match Aadhaar. The fee is 91 rupees plus GST for an Indian address. If your Aadhaar mobile is linked, an instant e-PAN is free on the income tax portal.','नए पैन के लिए आप फ़ॉर्म 93 में आवेदन करते हैं, जिसने फ़ॉर्म 49A की जगह ली है। आपको आधार नंबर देना होगा और आपका नाम आधार से मेल खाना चाहिए। भारतीय पते के लिए शुल्क 91 रुपये और जीएसटी है। यदि आपका आधार मोबाइल लिंक है, तो आयकर पोर्टल पर तुरंत ई-पैन मुफ़्त मिल सकता है।','కొత్త పాన్ కోసం ఫారం 93లో దరఖాస్తు చేయాలి; ఇది ఫారం 49A స్థానంలో వచ్చింది. మీ ఆధార్ నంబర్ ఇవ్వాలి, మీ పేరు ఆధార్‌తో సరిపోలాలి. భారతీయ చిరునామాకు రుసుము 91 రూపాయలు ప్లస్ జీఎస్టీ. ఆధార్‌కు మొబైల్ లింక్ అయి ఉంటే, ఆదాయపు పన్ను పోర్టల్‌లో తక్షణ ఇ-పాన్ ఉచితంగా పొందవచ్చు.'),
+ say:L('For a new PAN, you apply on Form 93, which replaced Form 49A. You must give your Aadhaar number, and your name must match Aadhaar. The fee is 91 rupees plus GST, about 107 rupees in total, for an Indian address. If your Aadhaar mobile is linked, an instant e-PAN is free on the income tax portal.','नए पैन के लिए आप फ़ॉर्म 93 में आवेदन करते हैं, जिसने फ़ॉर्म 49A की जगह ली है। आपको आधार नंबर देना होगा और आपका नाम आधार से मेल खाना चाहिए। भारतीय पते के लिए शुल्क 91 रुपये और जीएसटी, यानी कुल लगभग 107 रुपये है। यदि आपका आधार मोबाइल लिंक है, तो आयकर पोर्टल पर तुरंत ई-पैन मुफ़्त मिल सकता है।','కొత్త పాన్ కోసం ఫారం 93లో దరఖాస్తు చేయాలి; ఇది ఫారం 49A స్థానంలో వచ్చింది. మీ ఆధార్ నంబర్ ఇవ్వాలి, మీ పేరు ఆధార్‌తో సరిపోలాలి. భారతీయ చిరునామాకు రుసుము 91 రూపాయలు ప్లస్ జీఎస్టీ, అంటే మొత్తం సుమారు 107 రూపాయలు. ఆధార్‌కు మొబైల్ లింక్ అయి ఉంటే, ఆదాయపు పన్ను పోర్టల్‌లో తక్షణ ఇ-పాన్ ఉచితంగా పొందవచ్చు.'),
  docs:[dd('Aadhaar number (required) – your name on the PAN application must match Aadhaar exactly','आधार नंबर (अनिवार्य) – पैन आवेदन में आपका नाम आधार से हू-बहू मेल खाना चाहिए','ఆధార్ నంబర్ (తప్పనిసరి) – పాన్ దరఖాస్తులో మీ పేరు ఆధార్‌తో ఖచ్చితంగా సరిపోలాలి'),
   dd('Proof of Identity and Address, e.g. Aadhaar, Passport, Voter ID, Driving licence','पहचान और पते का प्रमाण, जैसे आधार, पासपोर्ट, वोटर आईडी, ड्राइविंग लाइसेंस','గుర్తింపు, చిరునామా రుజువు, ఉదా. ఆధార్, పాస్‌పోర్ట్, ఓటరు ఐడి, డ్రైవింగ్ లైసెన్స్'),
   dd('Proof of Date of Birth: Birth certificate, Passport, Class 10 (matriculation) certificate, Driving licence or Voter ID','जन्म तिथि का प्रमाण: जन्म प्रमाणपत्र, पासपोर्ट, 10वीं (मैट्रिक) प्रमाणपत्र, ड्राइविंग लाइसेंस या वोटर आईडी','పుట్టిన తేదీ రుజువు: జనన ధృవీకరణ పత్రం, పాస్‌పోర్ట్, 10వ తరగతి (మెట్రిక్యులేషన్) సర్టిఫికెట్, డ్రైవింగ్ లైసెన్స్ లేదా ఓటరు ఐడి'),
   dd('Your mobile number, for the Aadhaar OTP and status updates','आपका मोबाइल नंबर, आधार OTP और स्थिति अपडेट के लिए','ఆధార్ OTP, స్థితి అప్‌డేట్‌ల కోసం మీ మొబైల్ నంబర్')],
- fee:L('₹91 + GST for an Indian address · Instant e-PAN with Aadhaar OTP is free','भारतीय पते के लिए ₹91 + जीएसटी · आधार OTP से तुरंत ई-पैन निःशुल्क','భారతీయ చిరునామాకు ₹91 + జీఎస్టీ · ఆధార్ OTPతో తక్షణ ఇ-పాన్ ఉచితం'),
+ fee:L('₹91 + GST (about ₹107 in total) for an Indian address · Instant e-PAN with Aadhaar OTP is free','भारतीय पते के लिए ₹91 + जीएसटी (कुल लगभग ₹107) · आधार OTP से तुरंत ई-पैन निःशुल्क','భారతీయ చిరునామాకు ₹91 + జీఎస్టీ (మొత్తం సుమారు ₹107) · ఆధార్ OTPతో తక్షణ ఇ-పాన్ ఉచితం'),
  next:L('You receive an acknowledgement number to track the application on the Protean / Income Tax e-filing portal.','आवेदन को ट्रैक करने के लिए आपको पावती संख्या मिलेगी (प्रोटीन / आयकर ई-फाइलिंग पोर्टल पर)।','దరఖాస్తును ట్రాక్ చేయడానికి రసీదు సంఖ్య ఇస్తారు (ప్రోటీన్ / ఆదాయపు పన్ను ఇ-ఫైలింగ్ పోర్టల్‌లో).'),
  srcs:['incometax.gov.in','proteantech.in']},
 'pan:correct':{
@@ -272,6 +272,13 @@ function listenOnce(code,ms=9000){ return new Promise(res=>{
   r.onerror=e=>end({err:e.error||'error'});
   r.onend=()=>end(final?{text:final,alts}:{err:'no-speech'});
   try{r.start();}catch(e){end({err:'start'});} }); }
+let actx=null;
+function chime(){ return new Promise(res=>{ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended')actx.resume();
+  const o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime; o.type='sine'; o.frequency.setValueAtTime(660,n); o.frequency.setValueAtTime(880,n+0.09);
+  g.gain.setValueAtTime(0.0001,n); g.gain.exponentialRampToValueAtTime(0.25,n+0.02); g.gain.exponentialRampToValueAtTime(0.0001,n+0.22);
+  o.connect(g); g.connect(actx.destination); o.start(n); o.stop(n+0.24); setTimeout(res,260); }catch(e){res();} }); }
+const LISTENING=L("I'm listening.","मैं सुन रहा हूँ।","వింటున్నాను.");
+let listenedSess=-1;
 const stopListen=()=>{ if(rec){try{rec.abort();}catch(e){} rec=null;} };
 
 /* ============ UI primitives ============ */
@@ -321,7 +328,7 @@ async function ask(o){ const s=sess;
     else{
       const uiP=new Promise(r=>{uiResolve=r;}); setOrb('');
       let vp;
-      if(micOK&&fails<3){ const seq=o.numeric?(lang==='hi'?['hi-IN','en-IN']:['en-IN',LANGS[lang].sr]):(o.srSeq||[LANGS[lang].sr]); vp=listenOnce(seq[tries++%seq.length]); }
+      if(micOK&&fails<3){ if(listenedSess!==s&&!o.parts){ listenedSess=s; await say(LISTENING,o.code); if(s!==sess)throw new Abort(); } await chime(); if(s!==sess)throw new Abort(); const seq=o.numeric?(lang==='hi'?['hi-IN','en-IN']:['en-IN',LANGS[lang].sr]):(o.srSeq||[LANGS[lang].sr]); vp=listenOnce(seq[tries++%seq.length]); }
       else vp=new Promise(()=>{});
       res=await Promise.race([uiP,vp]); uiResolve=null; stopListen();
     }
